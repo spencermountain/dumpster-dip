@@ -50,6 +50,18 @@ which is a wild, no-install, no-dependency way to get going.
 
 Follow the prompts, and this will **download**, **unzip**, and **parse** any-language wikipedia, into a selected format.
 
+To process a dump you already downloaded, pass the uncompressed XML file
+directly or use `--input`. This skips the download and prompts. The default
+is hashed output in `./dip`.
+
+```bash
+npx dumpster-dip "./my dumps/enwiki.xml"
+npx dumpster-dip --input ./local.xml --output flat --text
+```
+
+If the first 50 lines lack a Wikipedia `<dbname>` (for example, a Wikivoyage
+dump), supply the language explicitly with `--lang fr`.
+
 <!-- spacer -->
 <img height="25px" src="https://user-images.githubusercontent.com/399657/68221862-17ceb980-ffb8-11e9-87d4-7b30b6488f16.png"/>
 

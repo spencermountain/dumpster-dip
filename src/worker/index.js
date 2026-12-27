@@ -7,6 +7,7 @@ import output from '../output/index.js'
 
 let {
   input,
+  language,
   outputDir,
   outputMode,
   index,
@@ -78,7 +79,7 @@ const eachPage = function (meta) {
 
 setTimeout(() => {
   // start off the worker!
-  reader({ index, workers, file: input }, eachPage).then((doc) => {
+  reader({ index, workers, file: input, language }, eachPage).then((doc) => {
     console.log(magenta(`worker #${index} finished`))
     status.finished = true
   })

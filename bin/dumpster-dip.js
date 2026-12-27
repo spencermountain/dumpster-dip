@@ -7,6 +7,8 @@ import dumpster from '../src/index.js'
 import fs from 'fs'
 import path from 'path'
 import { whichFormat } from './prompts.js'
+import { checkFile } from '../src/pool/prep.js'
+import { findDbName } from '../src/worker/01-reader.js'
 
 const dir = process.cwd()
 
@@ -34,42 +36,61 @@ var schema = {
 }
 
 console.log('\n\nWelcome to dumpster-dip\n   a utility to download and parse a wikimedia dump.\n\n')
-prompt.start()
-prompt.override = optimist.argv
-
-const status = await prompt.get(schema)
-
-if (!status.output) {
-  status.output = await whichFormat()
+const args = optimist.string(['_', 'input', 'lang', 'output']).boolean('text').argv
+const inputs = args.input === undefined ? args._ : [args.input, ...args._]
+const [input] = inputs
+const local = inputs.length === 1
+if (inputs.length > 1 || (local && (typeof input !== 'string' || !input))) {
+  console.error('Provide one XML dump path as a filename or with --input')
+  process.exit(1)
 }
 
-// co-erce to boolean
-status.pageviews = status.pageviews === 'y' ? true : false
-status.text = status.text === 'y' ? true : false
+let file
+let language
+let outputMode = args.output
+if (local) {
+  file = path.resolve(dir, input)
+  checkFile(file)
+  if (!fs.statSync(file).isFile()) {
+    console.error(`Expected an XML file: ${file}`)
+    process.exit(1)
+  }
+  // Check once before starting workers so a bad header cannot stall the pool.
+  try {
+    language = await findDbName(file, args.lang)
+  } catch (err) {
+    console.error(err.message)
+    process.exit(1)
+  }
+} else {
+  prompt.start()
+  prompt.override = args
+  const { lang } = await prompt.get(schema)
+  file = path.join(dir, `./${lang}wiki-latest-pages-articles.xml`)
+  if (!outputMode) outputMode = (await whichFormat()).size
 
-//download pageviews data?
-if (status.pageviews) {
-  console.log(`Downloading wikipedia pageviews dataset`)
-  await dlPageviews(dir)
-}
+  if (args.pageviews === 'y') {
+    console.log('Downloading wikipedia pageviews dataset')
+    await dlPageviews(dir)
+  }
 
-// download a dump, or re-use existing one
-let file = path.join(dir, `./${status.lang}wiki-latest-pages-articles.xml`)
-if (fs.existsSync(file) === false) {
-  console.log(`Downloading ${status.lang} wikipedia dump`)
-  await dlWiki(status.lang, dir)
+  if (!fs.existsSync(file)) {
+    console.log(`Downloading ${lang} wikipedia dump`)
+    await dlWiki(lang, dir)
+  }
 }
 
 console.log('\n\nBeginning to process wikipedia dump:\n')
 let opts = {
   input: file,
-  outputMode: status.output,
-  pageviews: status.pageviews,
+  language,
+  outputMode: outputMode || 'hash',
+  pageviews: !local && args.pageviews === 'y',
   parse: function (doc) {
     return doc.json()
   }
 }
-if (status.text) {
+if (args.text) {
   opts.parse = function (doc) {
     return doc.text()
   }
