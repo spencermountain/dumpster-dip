@@ -7,29 +7,23 @@ import { red } from '../_lib.js'
 
 const dbNameRegex = /<dbname>(.+)wiki<\/dbname>/
 
-async function findDbName(pathToFile) {
+export async function findDbName(pathToFile, language) {
+  if (language) return language
   const readable = fs.createReadStream(pathToFile)
   const reader = readline.createInterface({ input: readable })
   const maxLinesToLookAt = 50
-  const line = await new Promise((resolve, reject) => {
-    let i = 0
-    reader.on('line', (line) => {
-      i++
-      if (i > maxLinesToLookAt) {
-        reader.close()
-        reject(`Didn't find dbname in first ${maxLinesToLookAt} lines`)
-      }
-
+  let count = 0
+  try {
+    for await (const line of reader) {
       const match = line.match(dbNameRegex)
-      if (match !== null) {
-        const dbName = match[1]
-        reader.close()
-        resolve(dbName)
-      }
-    })
-  })
-  readable.close()
-  return line
+      if (match) return match[1]
+      if (++count >= maxLinesToLookAt) break
+    }
+  } finally {
+    reader.close()
+    readable.destroy()
+  }
+  throw new Error(`No wiki dbname in first ${maxLinesToLookAt} lines. Supply --lang to set the language.`)
 }
 
 const pageEnd = Buffer.from('</page>')
@@ -52,7 +46,7 @@ async function boundary(file, size, cut) {
 
 const readWiki = function (opts, eachPage) {
   const { index, workers, file } = opts
-  return findDbName(file).then(async (language) => {
+  return findDbName(file, opts.language).then(async (language) => {
     const size = fs.statSync(file).size
     const start = await boundary(file, size, Math.floor(size * index / workers))
     const end = await boundary(file, size, Math.floor(size * (index + 1) / workers))

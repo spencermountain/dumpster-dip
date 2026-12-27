@@ -15,7 +15,8 @@ class Pool extends EventEmitter {
     checkFile(opts.input)
     this.opts = opts
     this.workers = []
-    this.methods = JSONfn.stringify(opts)
+    // Keep metadata from the dump out of the callback deserializer.
+    this.methods = JSONfn.stringify({ doPage: opts.doPage, parse: opts.parse })
     // create the results directory
     makeDir(opts.outputDir)
     // start the logger
@@ -34,6 +35,7 @@ class Pool extends EventEmitter {
         workerData: {
           index: i,
           input: this.opts.input,
+          language: this.opts.language,
           outputDir: this.opts.outputDir,
           libPath: this.opts.libPath,
           outputMode: this.opts.outputMode,
