@@ -1,7 +1,7 @@
 import dip from 'dumpster-dip'
 
 // const afwiki = `/Volumes/4TB/wikipedia/afwiki-latest-pages-articles.xml`
-const afwiki = `/Users/spencer/mountain/dumpster-dip/afwiki-latest-pages-meta-current.xml`
+const afwiki = '/Users/spencer/Desktop/afwiki-latest-pages-articles.xml'
 
 const opts = {
   input: afwiki,

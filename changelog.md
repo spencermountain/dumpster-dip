@@ -1,3 +1,8 @@
+### 2.1.0 [Dec 2026]
+
+- **[new]** - CLI support for local-file
+- **[update]** - dependencies
+
 ### 2.0.0
 
 - **[new]** - CLI wizard-mode
