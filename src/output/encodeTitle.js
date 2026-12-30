@@ -1,3 +1,5 @@
+import md5 from './md5.js'
+
 // get ready for filename
 const encodeTitle = function (title) {
   title = title || ''
@@ -10,10 +12,15 @@ const encodeTitle = function (title) {
   title = encodeURIComponent(title)
   // clobber any potential dot files, or relative paths
   title = title.replace(/^\./g, '\\./')
-  // some operating systems complain with long filenames
-  if (title.length >= 255) {
-    title = title.substr(0, 254) //truncate it
-  }
   return title
 }
 export default encodeTitle
+
+// URI-encoded stems are ASCII. Check the final component including the extension,
+// after any extra escaping for nested paths. A literal '+' cannot be produced
+// by encodeURIComponent, so fallback names cannot shadow normal titles.
+export function fileName(stem) {
+  const ext = '.txt'
+  if (stem.length + ext.length > 255) return '+' + md5(stem) + ext
+  return stem + ext
+}
