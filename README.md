@@ -175,6 +175,8 @@ dumpster-dip comes with 4 output formats:
 - **'hash'** (default) - 2 evenly-distributed directories
 - **'ndjson'** - all data in one file
 
+When an encoded filename including `.txt` exceeds 255 bytes, the per-page formats use `+<hash>.txt` instead. The hash covers the entire encoded name, so titles with a long common prefix can still be saved separately. In hash mode, use `dumpster-dip/nested-path` to look up the resulting path.
+
 Sometimes operating systems don't like having ~6m files in one folder - so these options allow different nesting structures:
 
 ##### Encyclopedia

@@ -1,3 +1,4 @@
+import { fileName } from './encodeTitle.js'
 import md5 from './md5.js'
 
 //the wikimedia image url is a little silly:
@@ -6,7 +7,6 @@ const makePath = function (title) {
   // remove spaces and things
   let hash = md5(title)
   let path = hash.substring(0, 2) + '/' + hash.substring(2, 4) + '/'
-  title = encodeURIComponent(title)
-  return path += title
+  return path + fileName(encodeURIComponent(title))
 }
 export default makePath
